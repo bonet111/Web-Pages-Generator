@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generador de páginas para negocios</title>
+<style>
+body{margin:auto;max-width:600px;padding:14px;background:#0b0b12;color:#eee;font:16px system-ui,sans-serif}
+h1{font-size:21px;margin:4px 0 8px}h2{font-size:16px;margin:16px 0 4px;color:#a78bfa}label{font-size:13px;opacity:.85;display:block;margin-top:8px}
+input,select,textarea,button{width:100%;box-sizing:border-box;padding:12px;margin:4px 0;border-radius:10px;border:1px solid #333;background:#171722;color:#eee;font:inherit}
+textarea{min-height:110px}button{background:#6d28d9;border:0;font-weight:700}button.g{background:#059669}button.s{background:#2a2a3a}
+iframe{width:100%;height:520px;border:1px solid #333;border-radius:12px;background:#fff}small{opacity:.7}
+</style></head><body>
+<h1>🌐 Generador de páginas para negocios</h1>
+<small>Rellena los datos de un negocio, mira la vista previa y descarga su página lista para subir a GitHub Pages. No usa internet ni librerías externas.</small>
+<h2>Datos del negocio</h2>
+<label>Nombre del negocio</label><input id="nom" value="Cafetería El Buen Sabor">
+<label>Tipo de negocio</label><select id="tipo"><option>Cafetería / Restaurante</option><option>Barbería / Peluquería</option><option>Tienda</option><option>Taller / Servicios</option><option>Otro</option></select>
+<label>Eslogan corto</label><input id="slo" value="Sabor casero, hecho al momento">
+<label>Descripción</label><textarea id="des">Somos un negocio familiar con más de 5 años en el barrio. Atendemos con cariño y entregamos a domicilio.</textarea>
+<label>WhatsApp (con código de país, solo números. Ej.: 5351234567)</label><input id="tel" inputmode="numeric" value="5351234567">
+<label>Dirección o zona</label><input id="dir" value="Calle 23 #123, Vedado, La Habana">
+<label>Horario</label><input id="hor" value="Lunes a sábado, 9:00 a 20:00">
+<label>Instagram (opcional, sin @)</label><input id="ig" value="">
+<label>Productos o servicios (uno por línea: nombre - precio)</label>
+<textarea id="pro">Pizza personal - 800 CUP
+Pizza familiar - 1800 CUP
+Refresco - 250 CUP
+Café - 100 CUP</textarea>
+<label>Color</label><select id="col"><option value="#2563eb">Azul</option><option value="#16a34a">Verde</option><option value="#dc2626">Rojo</option><option value="#ea580c">Naranja</option><option value="#7c3aed">Morado</option><option value="#111827">Negro</option></select>
+<label>Estilo</label><select id="tem"><option value="c">Claro</option><option value="o">Oscuro</option></select>
+<label>Foto principal (opcional)</label><input id="foto" type="file" accept="image/*">
+<label>Tu nombre (para el mensaje de venta)</label><input id="yo" value="">
+<h2>Vista previa</h2>
+<iframe id="pv" title="Vista previa"></iframe>
+<button id="dl" class="g">⬇ DESCARGAR PÁGINA (index.html)</button>
+<button id="cp" class="s">Copiar código de la página</button>
+<h2>Mensaje de WhatsApp para ofrecerla</h2>
+<textarea id="msg"></textarea>
+<button id="cm" class="s">Copiar mensaje</button>
+<small id="st"></small>
+<script>
+const $=s=>document.querySelector(s);let IMG='';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val=()=>({nom:$('#nom').value.trim()||'Mi negocio',tipo:$('#tipo').value,slo:$('#slo').value.trim(),des:$('#des').value.trim(),tel:$('#tel').value.replace(/\D/g,''),dir:$('#dir').value.trim(),hor:$('#hor').value.trim(),ig:$('#ig').value.trim().replace(/^@/,''),pro:$('#pro').value,col:$('#col').value,tem:$('#tem').value,yo:$('#yo').value.trim()});
+function items(t){return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s+[-–|]\s+(.+)$/);return m?{n:m[1],p:m[2]}:{n:l,p:''}})}
+function build(d){
+ const dk=d.tem=='o',bg=dk?'#0f1115':'#ffffff',tx=dk?'#f3f4f6':'#111827',cd=dk?'#1a1d24':'#f3f4f6',mu=dk?'#9ca3af':'#6b7280';
+ const wa=t=>`https://wa.me/${d.tel}?text=${encodeURIComponent(t)}`;
+ const it=items(d.pro).map(x=>`<a class="it" href="${esc(wa('Hola, quiero pedir: '+x.n))}"><span>${esc(x.n)}</span><b>${esc(x.p)}</b></a>`).join('');
+ const hero=IMG?`linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url(${IMG}) center/cover`:d.col;
+ return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.nom)}</title><meta name="description" content="${esc(d.slo||d.des).slice(0,150)}">
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:${bg};color:${tx};line-height:1.5}
+header{background:${hero};color:#fff;padding:56px 20px 44px;text-align:center}header h1{margin:0 0 8px;font-size:30px}header p{margin:0;opacity:.95}
+main{max-width:640px;margin:auto;padding:20px}h2{color:${d.col};font-size:20px;margin:26px 0 10px}
+.btn{display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:14px;border-radius:12px;margin:18px 0}
+.it{display:flex;justify-content:space-between;gap:10px;background:${cd};color:${tx};text-decoration:none;padding:14px;border-radius:12px;margin:8px 0;border-left:5px solid ${d.col}}.it b{white-space:nowrap}
+.info{background:${cd};padding:14px;border-radius:12px;margin:8px 0}small,footer{color:${mu}}footer{text-align:center;padding:24px 10px 90px;font-size:13px}
+.fl{position:fixed;right:16px;bottom:16px;background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:14px 20px;border-radius:30px;box-shadow:0 4px 14px rgba(0,0,0,.3)}</style></head><body>
+<header><h1>${esc(d.nom)}</h1><p>${esc(d.slo)}</p></header><main>
+<a class="btn" href="${esc(wa('Hola, vi su página y quiero hacer un pedido'))}">💬 Escríbenos por WhatsApp</a>
+${d.des?`<h2>Sobre nosotros</h2><p>${esc(d.des)}</p>`:''}
+${it?`<h2>Productos y precios</h2>${it}<small>Toca un producto para pedirlo por WhatsApp.</small>`:''}
+<h2>Dónde y cuándo</h2>${d.dir?`<div class="info">📍 ${esc(d.dir)}</div>`:''}${d.hor?`<div class="info">🕒 ${esc(d.hor)}</div>`:''}
+${d.ig?`<div class="info">📸 <a href="https://instagram.com/${esc(d.ig)}" style="color:${d.col}">@${esc(d.ig)}</a></div>`:''}
+</main><footer>© ${esc(d.nom)}</footer><a class="fl" href="${esc(wa('Hola, quiero más información'))}">WhatsApp</a></body></html>`}
+function msg(d){return `Hola 👋 Soy ${d.yo||'[tu nombre]'}. Preparé una página web de ejemplo para ${d.nom}: [pega aquí el enlace de la página].\n\nAsí sus clientes ven precios, horario y dirección, y les escriben directo por WhatsApp para pedir. Funciona en cualquier teléfono y se ve bien aunque la conexión sea lenta.\n\n¿Quieres que te la deje lista con tus datos y fotos reales? Te explico cómo trabajo y el precio sin compromiso.`}
+let tm;function upd(){clearTimeout(tm);tm=setTimeout(()=>{const d=val();$('#pv').srcdoc=build(d);$('#msg').value=msg(d)},250)}
+document.querySelectorAll('input,select,textarea').forEach(e=>{if(e.id!='msg'&&e.id!='foto')e.addEventListener('input',upd)});
+$('#foto').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);IMG=c.toDataURL('image/jpeg',.7);upd()};im.src=r.result};r.readAsDataURL(f)};
+const cpy=async(t,m)=>{try{await navigator.clipboard.writeText(t);$('#st').textContent=m}catch(e){$('#st').textContent='No se pudo copiar; mantén pulsado el texto y cópialo a mano.'}};
+$('#dl').onclick=()=>{const u=URL.createObjectURL(new Blob([build(val())],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download='index.html';document.body.appendChild(a);a.click();a.remove();$('#st').textContent='Descargada. Súbela como index.html dentro de una carpeta del negocio.'};
+$('#cp').onclick=()=>cpy(build(val()),'Código copiado.');
+$('#cm').onclick=()=>cpy($('#msg').value,'Mensaje copiado.');
+upd();
+</script></body></html>
